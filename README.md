@@ -2,6 +2,19 @@
 
 A contained, educational re-implementation of the 1988 Morris Worm, built as part of the SEED Labs "Morris Worm Attack" assignment (https://seedsecuritylabs.org/Labs_20.04/Networking/Morris_Worm/) for COMP 3670: Computer Networks.
 
+ 
+## ⚠️ Scope and safety
+ 
+This is a **university lab exercise that runs only inside the SEED Internet Emulator** — a
+self-contained network of Docker containers on private `10.x.0.0/16` addresses with **no route
+to the public Internet**. The worm exploits a *deliberately vulnerable practice server* that
+ships with SEED and only works with kernel address randomization turned **off**. It has no
+ability to spread, persist, or do anything outside the emulator.
+ 
+**It is not a real worm and must not be run anywhere but the SEED lab environment.** This code
+is for coursework and study only.
+ 
+
 ## Overview
  
 The Morris worm (November 1988) was one of the oldest computer worms distributed via the Internet, and
@@ -24,3 +37,54 @@ a simple worm and testing it in a contained environment. We do this through a se
 Everything runs inside the SEED Internet Emulator, which models hosts, routers, and autonomous systems as Docker containers and provides a live map for visualizing traffic and infection spread.
 
 ## Environment & Prerequisites
+
+- SEED Ubuntu 20.04 VM (or any Ubuntu 20.04 with Docker + docker-compose)
+- For the **mini Internet (275 nodes)**: at least **8 GB RAM and 2 CPU cores**
+- The lab's `Labsetup.zip`, unzipped
+- Address randomization disabled on the host:
+  ```bash
+  sudo /sbin/sysctl -w kernel.randomize_va_space=0
+  ```
+ 
+ 
+## Running it
+ 
+### 1. Start an emulator
+ 
+Nano Internet (15 nodes, for testing):
+```bash
+cd Labsetup/internet-nano
+dcbuild
+dcup
+```
+ 
+Mini Internet (275 nodes, for the final demo):
+```bash
+cd Labsetup/internet-mini
+dcbuild
+./z_start.sh   # brings containers up 10 at a time
+```
+ 
+Open the map at **http://localhost:8080/map.html** and set the filter
+`icmp and dst 1.2.3.4` (press Enter) to visualize infected hosts.
+ 
+### 2. Release the worm on ONE node
+ 
+```bash
+dockps   # list containers + IDs
+docker cp worm/worm.py <container-id>:/worm.py
+docksh <container-id>
+cd /
+python3 worm.py
+```
+ 
+The worm spreads on its own from there. Watch it propagate on the map; watch resource
+usage with `htop` on the VM host.
+ 
+> The worm self-copies by the name `worm.py` so keep that filename.
+
+ 
+## Reference & license
+ 
+Based on the SEED Morris Worm Attack Lab by Wenliang Du (© 2021), licensed
+CC BY-NC-SA 4.0. Lab materials: https://seedsecuritylabs.org/Labs_20.04/Networking/Morris_Worm/
